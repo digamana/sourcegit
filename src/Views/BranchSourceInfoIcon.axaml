@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="16" d:DesignHeight="16"
+             x:Class="SourceGit.Views.BranchSourceInfoIcon">
+  <!-- "How is the source branch determined?" explanation, shown on hover -->
+  <Border Background="Transparent"
+          Cursor="Help"
+          ToolTip.ShowDelay="100"
+          ToolTip.Placement="BottomEdgeAlignedLeft">
+    <ToolTip.Tip>
+      <StackPanel Orientation="Vertical" MaxWidth="460" Spacing="6">
+        <TextBlock FontWeight="Bold" Text="{DynamicResource Text.BranchSource.Tip.Title}"/>
+        <TextBlock TextWrapping="Wrap" Text="{DynamicResource Text.BranchSource.Tip.Intro}"/>
+        <TextBlock TextWrapping="Wrap">
+          <Run Text="1. "/><Run FontWeight="Bold" Text="{DynamicResource Text.BranchSource.Tip.Recorded.Label}"/><Run Text="{DynamicResource Text.BranchSource.Tip.Recorded}"/>
+        </TextBlock>
+        <TextBlock TextWrapping="Wrap">
+          <Run Text="2. "/><Run FontWeight="Bold" Text="{DynamicResource Text.BranchSource.Tip.Reflog.Label}"/><Run Text="{DynamicResource Text.BranchSource.Tip.Reflog}"/>
+        </TextBlock>
+        <TextBlock TextWrapping="Wrap">
+          <Run Text="3. "/><Run FontWeight="Bold" Text="{DynamicResource Text.BranchSource.Tip.Inferred.Label}"/><Run Text="{DynamicResource Text.BranchSource.Tip.Inferred}"/>
+        </TextBlock>
+        <TextBlock TextWrapping="Wrap">
+          <Run Text="4. "/><Run Text="{DynamicResource Text.BranchSource.Tip.Unknown}"/>
+        </TextBlock>
+        <TextBlock TextWrapping="Wrap" Text="{DynamicResource Text.BranchSource.Tip.Tag}"/>
+        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.FG2}" Text="{DynamicResource Text.BranchSource.Tip.LocalOnly}"/>
+      </StackPanel>
+    </ToolTip.Tip>
+
+    <Path Width="12" Height="12"
+          Data="{StaticResource Icons.Info}"
+          Fill="{DynamicResource Brush.FG2}"/>
+  </Border>
+</UserControl>

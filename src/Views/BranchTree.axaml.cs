@@ -448,6 +448,7 @@ namespace SourceGit.Views
             if (node.Backend is not Models.Branch branch)
                 return;
 
+            repo.ViewedBranch.View(branch);
             repo.NavigateToCommit(branch.Head);
         }
 

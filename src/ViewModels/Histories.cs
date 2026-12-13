@@ -237,7 +237,7 @@ namespace SourceGit.ViewModels
         {
             _repo = repo;
             _commitDetailSharedData = new CommitDetailSharedData();
-            _searchCommitContext = new SearchCommitContext(repo.FullPath, this);
+            _searchCommitContext = new SearchCommitContext(repo, this);
         }
 
         public bool HasShowFlag(Models.HistoryShowFlags flag)

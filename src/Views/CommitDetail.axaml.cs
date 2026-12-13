@@ -112,6 +112,15 @@ namespace SourceGit.Views
                 ev.Handled = true;
             };
 
+            var compareWithBranch = new MenuItem();
+            compareWithBranch.Header = App.Text("CompareWithBranch");
+            compareWithBranch.Icon = this.CreateMenuIcon("Icons.Compare");
+            compareWithBranch.Click += (_, ev) =>
+            {
+                this.ShowWindow(new ViewModels.CompareWithBranch(repo.FullPath, repo.Branches, change.Path));
+                ev.Handled = true;
+            };
+
             var patch = new MenuItem();
             patch.Header = App.Text("FileCM.SaveAsPatch");
             patch.Icon = this.CreateMenuIcon("Icons.Save");
@@ -150,6 +159,7 @@ namespace SourceGit.Views
             menu.Items.Add(new MenuItem { Header = "-" });
             menu.Items.Add(history);
             menu.Items.Add(blame);
+            menu.Items.Add(compareWithBranch);
             menu.Items.Add(patch);
             menu.Items.Add(new MenuItem { Header = "-" });
 

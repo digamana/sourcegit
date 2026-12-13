@@ -16,6 +16,9 @@ namespace SourceGit.ViewModels
             {
                 if (SetProperty(ref _method, value))
                 {
+                    OnPropertyChanged(nameof(IsSearchingBySourceBranch));
+                    OnPropertyChanged(nameof(IsOnlyCurrentBranchVisible));
+                    OnPropertyChanged(nameof(HasNoResults));
                     UpdateSuggestions();
                     StartSearch();
                 }
@@ -48,16 +51,83 @@ namespace SourceGit.ViewModels
             private set => SetProperty(ref _suggestions, value);
         }
 
+        /// <summary>
+        ///     "Source branch name" search: the results are branches, not commits.
+        /// </summary>
+        public bool IsSearchingBySourceBranch
+        {
+            get => _method == (int)Models.CommitSearchMethod.BySourceBranchName;
+        }
+
+        public bool IsOnlyCurrentBranchVisible
+        {
+            get => _method > (int)Models.CommitSearchMethod.BySHA && !IsSearchingBySourceBranch;
+        }
+
         public bool IsQuerying
         {
             get => _isQuerying;
-            private set => SetProperty(ref _isQuerying, value);
+            private set
+            {
+                if (SetProperty(ref _isQuerying, value))
+                    OnPropertyChanged(nameof(HasNoResults));
+            }
+        }
+
+        /// <summary>
+        ///     Source branches are still being inferred in the background (results may grow).
+        /// </summary>
+        public bool IsInferringBranchSources
+        {
+            get => _isInferringBranchSources;
+            private set => SetProperty(ref _isInferringBranchSources, value);
+        }
+
+        public bool HasNoResults
+        {
+            get
+            {
+                if (_isQuerying)
+                    return false;
+
+                if (IsSearchingBySourceBranch)
+                    return (_branchResults == null || _branchResults.Count == 0) && !_isInferringBranchSources;
+
+                return _results == null || _results.Count == 0;
+            }
         }
 
         public List<Models.Commit> Results
         {
             get => _results;
-            private set => SetProperty(ref _results, value);
+            private set
+            {
+                if (SetProperty(ref _results, value))
+                    OnPropertyChanged(nameof(HasNoResults));
+            }
+        }
+
+        public List<Models.BranchSourceSearchResult> BranchResults
+        {
+            get => _branchResults;
+            private set
+            {
+                if (SetProperty(ref _branchResults, value))
+                    OnPropertyChanged(nameof(HasNoResults));
+            }
+        }
+
+        public Models.BranchSourceSearchResult SelectedBranchResult
+        {
+            get => _selectedBranchResult;
+            set
+            {
+                if (SetProperty(ref _selectedBranchResult, value) && value != null)
+                {
+                    _repo.ViewedBranch.View(value.Branch);
+                    _histories.NavigateTo(value.Branch.Head);
+                }
+            }
         }
 
         public Models.Commit Selected
@@ -70,7 +140,7 @@ namespace SourceGit.ViewModels
             }
         }
 
-        public SearchCommitContext(string repo, Histories histories)
+        public SearchCommitContext(Repository repo, Histories histories)
         {
             _repo = repo;
             _histories = histories;
@@ -81,6 +151,8 @@ namespace SourceGit.ViewModels
             Filter = string.Empty;
             Selected = null;
             Results = null;
+            SelectedBranchResult = null;
+            BranchResults = null;
         }
 
         public void ClearSuggestions()
@@ -97,18 +169,31 @@ namespace SourceGit.ViewModels
         {
             Results = null;
             Selected = null;
+            BranchResults = null;
+            SelectedBranchResult = null;
             Suggestions = null;
-
-            if (string.IsNullOrEmpty(_filter))
-                return;
-
-            IsQuerying = true;
 
             if (_cancellation is { IsCancellationRequested: false })
                 _cancellation.Cancel();
 
+            IsInferringBranchSources = false;
+
+            if (string.IsNullOrEmpty(_filter))
+            {
+                IsQuerying = false;
+                return;
+            }
+
+            IsQuerying = true;
+
             _cancellation = new();
             var token = _cancellation.Token;
+
+            if (IsSearchingBySourceBranch)
+            {
+                StartSearchBySourceBranch(token);
+                return;
+            }
 
             Task.Run(async () =>
             {
@@ -117,17 +202,17 @@ namespace SourceGit.ViewModels
 
                 if (method == Models.CommitSearchMethod.BySHA)
                 {
-                    var isCommitSHA = await new Commands.IsCommitSHA(_repo, _filter)
+                    var isCommitSHA = await new Commands.IsCommitSHA(_repo.FullPath, _filter)
                         .GetResultAsync()
                         .ConfigureAwait(false);
 
                     if (isCommitSHA)
                     {
-                        var commit = await new Commands.QuerySingleCommit(_repo, _filter)
+                        var commit = await new Commands.QuerySingleCommit(_repo.FullPath, _filter)
                             .GetResultAsync()
                             .ConfigureAwait(false);
 
-                        commit.IsMerged = await new Commands.IsAncestor(_repo, commit.SHA, "HEAD")
+                        commit.IsMerged = await new Commands.IsAncestor(_repo.FullPath, commit.SHA, "HEAD")
                             .GetResultAsync()
                             .ConfigureAwait(false);
 
@@ -136,7 +221,7 @@ namespace SourceGit.ViewModels
                 }
                 else if (_onlySearchCurrentBranch)
                 {
-                    result = await new Commands.QueryCommits(_repo, _filter, method, true)
+                    result = await new Commands.QueryCommits(_repo.FullPath, _filter, method, true)
                         .GetResultAsync()
                         .ConfigureAwait(false);
 
@@ -145,13 +230,13 @@ namespace SourceGit.ViewModels
                 }
                 else
                 {
-                    result = await new Commands.QueryCommits(_repo, _filter, method, false)
+                    result = await new Commands.QueryCommits(_repo.FullPath, _filter, method, false)
                         .GetResultAsync()
                         .ConfigureAwait(false);
 
                     if (result.Count > 0)
                     {
-                        var set = await new Commands.QueryCurrentBranchCommitHashes(_repo, result[^1].CommitterTime)
+                        var set = await new Commands.QueryCurrentBranchCommitHashes(_repo.FullPath, result[^1].CommitterTime)
                             .GetResultAsync()
                             .ConfigureAwait(false);
 
@@ -185,9 +270,94 @@ namespace SourceGit.ViewModels
             _authors = null;
 
             IsQuerying = false;
+            IsInferringBranchSources = false;
             Suggestions = null;
             Results = null;
+            BranchResults = null;
             GC.Collect();
+        }
+
+        /// <summary>
+        ///     Lists every branch whose source branch name contains the filter (case-insensitive).
+        ///     Recorded / reflog sources are cheap and shown first; inferred sources are filled in afterwards.
+        /// </summary>
+        private void StartSearchBySourceBranch(CancellationToken token)
+        {
+            var filter = _filter;
+            var all = _repo.Branches;
+            var branches = all.FindAll(x => !x.IsDetachedHead);
+            var resolver = _repo.BranchSources;
+
+            Task.Run(async () =>
+            {
+                var matches = new List<Models.BranchSourceSearchResult>();
+                var pending = new List<Models.Branch>();
+
+                var known = await resolver.ResolveKnownAsync(branches, all).ConfigureAwait(false);
+                foreach (var b in branches)
+                {
+                    if (known.TryGetValue(b.FullName, out var source) && !source.IsUnknown)
+                    {
+                        if (IsSourceMatched(source, filter))
+                            matches.Add(new Models.BranchSourceSearchResult(b, source));
+                    }
+                    else
+                    {
+                        pending.Add(b);
+                    }
+                }
+
+                var snapshot = new List<Models.BranchSourceSearchResult>(matches);
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (token.IsCancellationRequested || !_histories.IsSearchingCommits)
+                        return;
+
+                    BranchResults = snapshot;
+                    IsInferringBranchSources = pending.Count > 0;
+                    IsQuerying = false;
+                });
+
+                foreach (var b in pending)
+                {
+                    if (token.IsCancellationRequested)
+                        return;
+
+                    Models.BranchSource inferred;
+                    try
+                    {
+                        inferred = await resolver.InferAsync(b, all, token).ConfigureAwait(false);
+                        if (known.TryGetValue(b.FullName, out var knownSource))
+                            inferred = inferred.WithTag(knownSource.Tag);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        return;
+                    }
+
+                    if (!IsSourceMatched(inferred, filter))
+                        continue;
+
+                    matches.Add(new Models.BranchSourceSearchResult(b, inferred));
+                    var updated = new List<Models.BranchSourceSearchResult>(matches);
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        if (!token.IsCancellationRequested && _histories.IsSearchingCommits)
+                            BranchResults = updated;
+                    });
+                }
+
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (!token.IsCancellationRequested)
+                        IsInferringBranchSources = false;
+                });
+            }, token);
+        }
+
+        private static bool IsSourceMatched(Models.BranchSource source, string filter)
+        {
+            return source is { IsUnknown: false } && source.Name.Contains(filter, StringComparison.OrdinalIgnoreCase);
         }
 
         private void UpdateSuggestions()
@@ -203,7 +373,7 @@ namespace SourceGit.ViewModels
 
                     Task.Run(async () =>
                     {
-                        var authors = await new Commands.QueryAuthors(_repo)
+                        var authors = await new Commands.QueryAuthors(_repo.FullPath)
                             .GetResultAsync()
                             .ConfigureAwait(false);
 
@@ -249,7 +419,7 @@ namespace SourceGit.ViewModels
 
                     Task.Run(async () =>
                     {
-                        var files = await new Commands.QueryRevisionFileNames(_repo, "HEAD")
+                        var files = await new Commands.QueryRevisionFileNames(_repo.FullPath, "HEAD")
                             .GetResultAsync()
                             .ConfigureAwait(false);
 
@@ -290,7 +460,7 @@ namespace SourceGit.ViewModels
             }
         }
 
-        private string _repo = null;
+        private Repository _repo = null;
         private Histories _histories = null;
         private CancellationTokenSource _cancellation = null;
         private int _method = (int)Models.CommitSearchMethod.ByMessage;
@@ -299,6 +469,9 @@ namespace SourceGit.ViewModels
         private bool _isQuerying = false;
         private List<Models.Commit> _results = null;
         private Models.Commit _selected = null;
+        private bool _isInferringBranchSources = false;
+        private List<Models.BranchSourceSearchResult> _branchResults = null;
+        private Models.BranchSourceSearchResult _selectedBranchResult = null;
         private bool _requestingWorktreeFiles = false;
         private List<string> _worktreeFiles = null;
         private bool _requestingAuthors = false;

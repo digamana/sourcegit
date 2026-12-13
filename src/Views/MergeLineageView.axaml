@@ -1,0 +1,235 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:SourceGit.ViewModels"
+             xmlns:v="using:SourceGit.Views"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="SourceGit.Views.MergeLineageView"
+             x:DataType="vm:MergeLineage">
+  <Grid RowDefinitions="Auto,Auto,*">
+    <!-- Summary -->
+    <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="0,0,0,4">
+      <Path Grid.Column="0" Width="14" Height="14" Margin="2,0,6,0" Data="{StaticResource Icons.Merge}" Fill="{DynamicResource Brush.FG2}"/>
+      <TextBlock Grid.Column="1" Text="{Binding Summary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+    </Grid>
+
+    <!-- Options -->
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,4">
+      <Border Grid.Column="0" Height="26" BorderThickness="1" BorderBrush="{DynamicResource Brush.Border2}" CornerRadius="13" Padding="2,0" VerticalAlignment="Center">
+        <StackPanel Height="22" VerticalAlignment="Center" Orientation="Horizontal">
+          <RadioButton Classes="switch_button"
+                       GroupName="LineageViewMode"
+                       IsChecked="{Binding IsByBranch, Mode=TwoWay}">
+            <TextBlock Margin="10,0" Text="{DynamicResource Text.Lineage.ByBranch}" FontWeight="Bold"/>
+          </RadioButton>
+          <RadioButton Classes="switch_button"
+                       GroupName="LineageViewMode"
+                       IsChecked="{Binding !IsByBranch, Mode=TwoWay}">
+            <TextBlock Margin="10,0" Text="{DynamicResource Text.Lineage.ByFile}" FontWeight="Bold"/>
+          </RadioButton>
+        </StackPanel>
+      </Border>
+
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" IsVisible="{Binding IsByBranch}">
+        <TextBlock Text="{DynamicResource Text.Lineage.Show}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.FG2}"/>
+        <CheckBox Margin="6,0,0,0" IsChecked="True" IsEnabled="False" Content="{DynamicResource Text.Lineage.ShowBranches}"/>
+        <CheckBox Margin="8,0,0,0" IsChecked="{Binding ShowCommits, Mode=TwoWay}" Content="{DynamicResource Text.Lineage.ShowCommits}"/>
+        <CheckBox Margin="8,0,0,0" IsChecked="{Binding ShowFiles, Mode=TwoWay}" IsEnabled="{Binding ShowCommits}" Content="{DynamicResource Text.Lineage.ShowFiles}"/>
+        <CheckBox Margin="8,0,0,0" IsChecked="{Binding ShowSync, Mode=TwoWay}" Content="{DynamicResource Text.Lineage.ShowSync}" ToolTip.Tip="{DynamicResource Text.Lineage.ShowSync.Tip}"/>
+      </StackPanel>
+
+      <TextBox Grid.Column="2"
+               Height="26" MinWidth="120" MaxWidth="320"
+               Margin="12,0,0,0"
+               HorizontalAlignment="Right"
+               BorderThickness="1" BorderBrush="{DynamicResource Brush.Border2}"
+               Background="Transparent"
+               CornerRadius="4"
+               Watermark="{DynamicResource Text.Lineage.Filter}"
+               Text="{Binding Filter, Mode=TwoWay}">
+        <TextBox.InnerLeftContent>
+          <Path Width="14" Height="14" Margin="4,0,0,0" Fill="{DynamicResource Brush.FG2}" Data="{StaticResource Icons.Search}"/>
+        </TextBox.InnerLeftContent>
+        <TextBox.InnerRightContent>
+          <Button Classes="icon_button"
+                  Focusable="False"
+                  IsVisible="{Binding Filter, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                  Command="{Binding ClearFilter}">
+            <Path Width="14" Height="14" Fill="{DynamicResource Brush.FG2}" Data="{StaticResource Icons.Clear}"/>
+          </Button>
+        </TextBox.InnerRightContent>
+      </TextBox>
+    </Grid>
+
+    <!-- Tree & Detail -->
+    <Grid Grid.Row="2">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="200"/>
+        <ColumnDefinition Width="4"/>
+        <ColumnDefinition Width="*" MinWidth="100"/>
+      </Grid.ColumnDefinitions>
+
+      <Border Grid.Column="0"
+              BorderBrush="{DynamicResource Brush.Border2}"
+              BorderThickness="1"
+              CornerRadius="4"
+              Background="{DynamicResource Brush.Contents}"
+              ClipToBounds="True">
+        <Grid RowDefinitions="*,Auto">
+          <TreeView Grid.Row="0"
+                    ItemsSource="{Binding Nodes}"
+                    SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                    ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                    ContextRequested="OnTreeContextRequested"
+                    DoubleTapped="OnTreeDoubleTapped">
+            <TreeView.Styles>
+              <Style Selector="TreeViewItem" x:DataType="vm:LineageNode">
+                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                <Setter Property="MinHeight" Value="24"/>
+              </Style>
+            </TreeView.Styles>
+
+            <TreeView.ItemTemplate>
+              <TreeDataTemplate DataType="vm:LineageNode" ItemsSource="{Binding Children}">
+                <StackPanel Orientation="Horizontal" Height="24" Opacity="{Binding IsDimmed, Converter={x:Static v:MergeLineageView.DimConverter}}">
+                  <!-- Branch -->
+                  <StackPanel Orientation="Horizontal" IsVisible="{Binding IsBranch}">
+                    <Path Width="12" Height="12" Data="{StaticResource Icons.Branch}" Fill="{DynamicResource Brush.FG1}"/>
+                    <TextBlock Margin="6,0,0,0" Text="{Binding Name}" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Margin="6,0,0,0" Text="{Binding PullRequest}" Foreground="DarkOrange" VerticalAlignment="Center" IsVisible="{Binding HasPullRequest}"/>
+                    <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.FG2}" IsVisible="{Binding HasTarget}">
+                      <Run Text="→"/>
+                      <Run Text="{Binding Target}"/>
+                    </TextBlock>
+                    <Border Margin="6,0,0,0" Height="16" Padding="4,0" CornerRadius="3" Background="{DynamicResource Brush.Border2}" VerticalAlignment="Center" IsVisible="{Binding IsSync}">
+                      <TextBlock Text="{DynamicResource Text.Lineage.Sync}" FontSize="11" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Margin="10,0,0,0" Text="{DynamicResource Text.Lineage.SourceOf}" Foreground="{DynamicResource Brush.FG2}" VerticalAlignment="Center" IsVisible="{Binding HasSource}"/>
+                    <v:BranchSourcePresenter Margin="2,0,0,0" VerticalAlignment="Center" Source="{Binding Source}" IsVisible="{Binding HasSource}"/>
+                    <TextBlock Margin="10,0,0,0" Text="{Binding CountText}" Foreground="{DynamicResource Brush.FG2}" VerticalAlignment="Center"/>
+                  </StackPanel>
+
+                  <!-- Pull request (squashed) -->
+                  <StackPanel Orientation="Horizontal" IsVisible="{Binding IsPullRequest}">
+                    <Path Width="12" Height="12" Data="{StaticResource Icons.Pull}" Fill="DarkOrange"/>
+                    <TextBlock Margin="6,0,0,0" Text="{Binding Name}" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Margin="10,0,0,0" Text="{Binding CountText}" Foreground="{DynamicResource Brush.FG2}" VerticalAlignment="Center"/>
+                  </StackPanel>
+
+                  <!-- Commit -->
+                  <StackPanel Orientation="Horizontal" IsVisible="{Binding IsCommit}">
+                    <Path Width="12" Height="12" Data="{StaticResource Icons.Commit}" Fill="{DynamicResource Brush.FG2}"/>
+                    <TextBlock Margin="6,0,0,0" Text="{Binding Commit.ShortSHA}" FontFamily="{DynamicResource Fonts.Monospace}" Foreground="{DynamicResource Brush.Link}" VerticalAlignment="Center"/>
+                    <TextBlock Margin="8,0,0,0" Text="{Binding Commit.Subject}" VerticalAlignment="Center"/>
+                    <TextBlock Margin="8,0,0,0" Text="{Binding OwnerBranch}" Foreground="{DynamicResource Brush.FG2}" VerticalAlignment="Center" IsVisible="{Binding HasOwnerBranch}"/>
+                  </StackPanel>
+
+                  <!-- File -->
+                  <StackPanel Orientation="Horizontal" IsVisible="{Binding IsFile}">
+                    <v:ChangeStatusIcon Width="14" Height="14" Change="{Binding Change}"/>
+                    <TextBlock Margin="6,0,0,0" Text="{Binding Name}" VerticalAlignment="Center"/>
+                    <TextBlock Margin="8,0,0,0" Text="{Binding CountText}" Foreground="{DynamicResource Brush.FG2}" VerticalAlignment="Center" IsVisible="{Binding HasCount}"/>
+                    <TextBlock Margin="8,0,0,0" Text="{DynamicResource Text.Lineage.OnlyInMerge}" Foreground="DarkOrange" VerticalAlignment="Center" IsVisible="{Binding IsOnlyInMerge}"/>
+                    <TextBlock Margin="8,0,0,0" Text="{DynamicResource Text.Lineage.NotInFinal}" Foreground="{DynamicResource Brush.FG2}" VerticalAlignment="Center" IsVisible="{Binding !IsInFinalResult}"/>
+                  </StackPanel>
+                </StackPanel>
+              </TreeDataTemplate>
+            </TreeView.ItemTemplate>
+          </TreeView>
+
+          <v:LoadingIcon Grid.Row="0" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsLoading}"/>
+
+          <Border Grid.Row="1" Padding="6,4" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border2}" IsVisible="{Binding IsTruncated}">
+            <TextBlock Text="{DynamicResource Text.Lineage.Truncated}" Foreground="DarkOrange" TextWrapping="Wrap"/>
+          </Border>
+        </Grid>
+      </Border>
+
+      <GridSplitter Grid.Column="1"
+                    MinWidth="1"
+                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    Background="Transparent"
+                    Focusable="False"/>
+
+      <Grid Grid.Column="2" RowDefinitions="Auto,*">
+        <!-- Commit of the diff shown below -->
+        <Border Grid.Row="0"
+                Margin="0,0,0,4" Padding="8,4"
+                CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource Brush.Border2}"
+                DataContext="{Binding DiffCommitNode}"
+                IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Grid ColumnDefinitions="Auto,*,Auto" x:DataType="vm:LineageNode">
+            <Path Grid.Column="0" Width="12" Height="12" Margin="0,0,6,0" Data="{StaticResource Icons.Commit}" Fill="{DynamicResource Brush.FG2}"/>
+            <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+              <Run Text="{Binding Commit.ShortSHA}" FontFamily="{DynamicResource Fonts.Monospace}" Foreground="{DynamicResource Brush.Link}"/>
+              <Run Text=" "/>
+              <Run Text="{Binding Commit.Subject}"/>
+              <Run Text="  "/>
+              <Run Text="{Binding Commit.Author}" Foreground="{DynamicResource Brush.FG2}"/>
+              <Run Text=" · " Foreground="{DynamicResource Brush.FG2}"/>
+              <Run Text="{Binding Commit.TimeStr}" Foreground="{DynamicResource Brush.FG2}"/>
+            </TextBlock>
+            <Button Grid.Column="2" Margin="8,0,0,0" Click="OnLocateClicked" Content="{DynamicResource Text.Lineage.Locate}"/>
+          </Grid>
+        </Border>
+
+        <Border Grid.Row="1" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource Brush.Border2}">
+          <TextBlock Text="{DynamicResource Text.Lineage.SelectHint}"
+                     Foreground="{DynamicResource Brush.FG2}"
+                     HorizontalAlignment="Center" VerticalAlignment="Center"
+                     TextWrapping="Wrap" Margin="16"/>
+        </Border>
+
+        <ContentControl Grid.Row="1" Content="{Binding DetailContent}">
+          <ContentControl.DataTemplates>
+            <DataTemplate DataType="vm:DiffContext">
+              <v:DiffView/>
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:LineageNode">
+              <Border CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource Brush.Border2}" Background="{DynamicResource Brush.Contents}">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                  <StackPanel Margin="12" Orientation="Vertical">
+                    <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14" TextWrapping="Wrap"/>
+
+                    <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" IsVisible="{Binding HasTarget}">
+                      <Run Text="{DynamicResource Text.Lineage.MergedInto}" Foreground="{DynamicResource Brush.FG2}"/>
+                      <Run Text="{Binding Target}"/>
+                    </TextBlock>
+
+                    <StackPanel Margin="0,6,0,0" Orientation="Horizontal" IsVisible="{Binding HasSource}">
+                      <TextBlock Text="{DynamicResource Text.Lineage.SourceOf}" Foreground="{DynamicResource Brush.FG2}"/>
+                      <v:BranchSourcePresenter Margin="4,0,0,0" Source="{Binding Source}"/>
+                    </StackPanel>
+
+                    <TextBlock Margin="0,6,0,0" Text="{Binding CountText}" Foreground="{DynamicResource Brush.FG2}" IsVisible="{Binding !IsCommit}"/>
+
+                    <TextBlock Margin="0,6,0,0" Text="{DynamicResource Text.Lineage.Sync.Tip}" Foreground="{DynamicResource Brush.FG2}" TextWrapping="Wrap" IsVisible="{Binding IsSync}"/>
+                    <TextBlock Margin="0,6,0,0" Text="{DynamicResource Text.Lineage.OnlyInMerge.Tip}" Foreground="DarkOrange" TextWrapping="Wrap" IsVisible="{Binding IsOnlyInMerge}"/>
+
+                    <!-- Commit (or the merge commit that brought a branch in) -->
+                    <Border Margin="0,12,0,0" Padding="8" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource Brush.Border2}"
+                            IsVisible="{Binding Commit, Converter={x:Static ObjectConverters.IsNotNull}}">
+                      <StackPanel Orientation="Vertical">
+                        <TextBlock Text="{DynamicResource Text.Lineage.MergedBy}" Foreground="{DynamicResource Brush.FG2}" IsVisible="{Binding !IsCommit}" Margin="0,0,0,4"/>
+                        <SelectableTextBlock Text="{Binding Commit.SHA}" FontFamily="{DynamicResource Fonts.Monospace}" Foreground="{DynamicResource Brush.Link}"/>
+                        <SelectableTextBlock Margin="0,4,0,0" Text="{Binding Commit.Subject}" TextWrapping="Wrap"/>
+                        <TextBlock Margin="0,4,0,0" Foreground="{DynamicResource Brush.FG2}">
+                          <Run Text="{Binding Commit.Author}"/>
+                          <Run Text=" · "/>
+                          <Run Text="{Binding Commit.TimeStr}"/>
+                        </TextBlock>
+                        <Button Margin="0,8,0,0" HorizontalAlignment="Left" Click="OnLocateClicked" Content="{DynamicResource Text.Lineage.Locate}"/>
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </ScrollViewer>
+              </Border>
+            </DataTemplate>
+          </ContentControl.DataTemplates>
+        </ContentControl>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

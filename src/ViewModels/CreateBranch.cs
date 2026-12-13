@@ -221,6 +221,12 @@ namespace SourceGit.ViewModels
 
             if (succ)
             {
+                // Git does not remember where a branch was created from: record it for the "Source branch" feature.
+                if (BasedOn is Models.Branch sourceBranch)
+                    await _repo.BranchSources.RecordAsync(_name, sourceBranch);
+                else if (BasedOn is Models.Tag sourceTag)
+                    await _repo.BranchSources.RecordTagAsync(_name, sourceTag);
+
                 if (BasedOn is Models.Branch { IsLocal: false } basedOn && _name.Equals(basedOn.Name, StringComparison.Ordinal))
                 {
                     await new Commands.Branch(_repo.FullPath, _name)

@@ -88,6 +88,24 @@
   <x:String x:Key="Text.BranchCM.SwitchToWorktree" xml:space="preserve">Switch to ${0}$ (worktree)</x:String>
   <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">Set Tracking Branch...</x:String>
   <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">Unpin ${0}$</x:String>
+  <x:String x:Key="Text.BranchSource" xml:space="preserve">Source branch</x:String>
+  <x:String x:Key="Text.BranchSource.ByInference" xml:space="preserve">{0} (inferred)</x:String>
+  <x:String x:Key="Text.BranchSource.ByReflog" xml:space="preserve">{0} (reflog)</x:String>
+  <x:String x:Key="Text.BranchSource.Deleted" xml:space="preserve"> (deleted)</x:String>
+  <x:String x:Key="Text.BranchSource.FromTag" xml:space="preserve"> ({0})</x:String>
+  <x:String x:Key="Text.BranchSource.Inferring" xml:space="preserve">Inferring the source of other branches...</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Inferred" xml:space="preserve">finds the branch whose fork point is closest to this branch. If several branches pointed to the same commit when it forked, the result may be wrong.</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Inferred.Label" xml:space="preserve">Inferred: </x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Intro" xml:space="preserve">Git does not record which branch a branch was created from. This field is determined by this app in the following order:</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.LocalOnly" xml:space="preserve">These records exist only on this computer and are not shared with others by push.</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Recorded" xml:space="preserve">branches created with this app record their source when created. Most accurate.</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Recorded.Label" xml:space="preserve">App record: </x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Reflog" xml:space="preserve">reads the local branch creation log. It only exists on this computer and may be removed by Git after about 90 days.</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Reflog.Label" xml:space="preserve">reflog: </x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Tag" xml:space="preserve">A branch created from a tag (recorded by this app, or found in the reflog) shows that tag in parentheses after its source branch, e.g. master (v1.0).</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Title" xml:space="preserve">How is the source branch determined?</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Unknown" xml:space="preserve">If none of the above works, "Unknown" is shown.</x:String>
+  <x:String x:Key="Text.BranchSource.Unknown" xml:space="preserve">Unknown</x:String>
   <x:String x:Key="Text.BranchTree.Ahead" xml:space="preserve">{0} commit(s) ahead</x:String>
   <x:String x:Key="Text.BranchTree.AheadBehind" xml:space="preserve">{0} commit(s) ahead, {1} commit(s) behind</x:String>
   <x:String x:Key="Text.BranchTree.Behind" xml:space="preserve">{0} commit(s) behind</x:String>
@@ -208,6 +226,7 @@
   <x:String x:Key="Text.CommitDetail.Info.SHA" xml:space="preserve">SHA</x:String>
   <x:String x:Key="Text.CommitDetail.Info.Signer" xml:space="preserve">Signer:</x:String>
   <x:String x:Key="Text.CommitDetail.Info.WebLinks" xml:space="preserve">Open in Browser</x:String>
+  <x:String x:Key="Text.CommitDetail.Lineage" xml:space="preserve">LINEAGE</x:String>
   <x:String x:Key="Text.CommitMessageTextBox.Placeholder" xml:space="preserve">Enter commit message. Please use an empty-line to separate subject and description!</x:String>
   <x:String x:Key="Text.CommitMessageTextBox.SubjectCount" xml:space="preserve">SUBJECT</x:String>
   <x:String x:Key="Text.Compare" xml:space="preserve">Compare</x:String>
@@ -216,6 +235,16 @@
   <x:String x:Key="Text.Compare.Commits.LeftOnly" xml:space="preserve">LEFT ONLY COMMITS</x:String>
   <x:String x:Key="Text.Compare.Commits.RightOnly" xml:space="preserve">RIGHT ONLY COMMITS</x:String>
   <x:String x:Key="Text.Compare.Commits.Tips" xml:space="preserve">Tips: You can cherry-pick selected commits if the other side is HEAD (using context menu).</x:String>
+  <x:String x:Key="Text.CompareWithBranch" xml:space="preserve">Compare with Branch...</x:String>
+  <x:String x:Key="Text.CompareWithBranch.Base" xml:space="preserve">Base branch</x:String>
+  <x:String x:Key="Text.CompareWithBranch.IncludeRemotes" xml:space="preserve">Include remote branches</x:String>
+  <x:String x:Key="Text.CompareWithBranch.Missing" xml:space="preserve">(file not present)</x:String>
+  <x:String x:Key="Text.CompareWithBranch.NoBranch" xml:space="preserve">No branch matches the current filters</x:String>
+  <x:String x:Key="Text.CompareWithBranch.OnlyDifferent" xml:space="preserve">Only show branches with different content</x:String>
+  <x:String x:Key="Text.CompareWithBranch.SelectTarget" xml:space="preserve">Select a branch to compare</x:String>
+  <x:String x:Key="Text.CompareWithBranch.ShowMissing" xml:space="preserve">Show branches without this file</x:String>
+  <x:String x:Key="Text.CompareWithBranch.Target" xml:space="preserve">Compare branch</x:String>
+  <x:String x:Key="Text.CompareWithBranch.Title" xml:space="preserve">Compare Across Branches: {0}</x:String>
   <x:String x:Key="Text.Configure" xml:space="preserve">Repository Configure</x:String>
   <x:String x:Key="Text.Configure.CommitMessageTemplate" xml:space="preserve">COMMIT TEMPLATE</x:String>
   <x:String x:Key="Text.Configure.CommitMessageTemplate.BuiltinVars" xml:space="preserve">Built-in parameters:
@@ -607,6 +636,29 @@
   <x:String x:Key="Text.Launcher.OpenRepository" xml:space="preserve">Open Repositories</x:String>
   <x:String x:Key="Text.Launcher.Pages" xml:space="preserve">Tabs</x:String>
   <x:String x:Key="Text.Launcher.Workspaces" xml:space="preserve">Workspaces</x:String>
+  <x:String x:Key="Text.Lineage.ByBranch" xml:space="preserve">By Branch</x:String>
+  <x:String x:Key="Text.Lineage.ByFile" xml:space="preserve">By File</x:String>
+  <x:String x:Key="Text.Lineage.Commits" xml:space="preserve">{0} commit(s)</x:String>
+  <x:String x:Key="Text.Lineage.Filter" xml:space="preserve">Filter branches, commits or files</x:String>
+  <x:String x:Key="Text.Lineage.Locate" xml:space="preserve">Locate in History</x:String>
+  <x:String x:Key="Text.Lineage.MergedBy" xml:space="preserve">Brought in by merge commit:</x:String>
+  <x:String x:Key="Text.Lineage.MergedInto" xml:space="preserve">Merged into:</x:String>
+  <x:String x:Key="Text.Lineage.NotInFinal" xml:space="preserve">(not in final result)</x:String>
+  <x:String x:Key="Text.Lineage.OnlyInMerge" xml:space="preserve">⚠ changed only in the merge commit</x:String>
+  <x:String x:Key="Text.Lineage.OnlyInMerge.Tip" xml:space="preserve">No merged commit changed this file; the change was made in the merge commit itself (e.g. while resolving conflicts).</x:String>
+  <x:String x:Key="Text.Lineage.SelectHint" xml:space="preserve">Select a branch, commit or file to see details</x:String>
+  <x:String x:Key="Text.Lineage.Show" xml:space="preserve">Show:</x:String>
+  <x:String x:Key="Text.Lineage.ShowBranches" xml:space="preserve">Branches</x:String>
+  <x:String x:Key="Text.Lineage.ShowCommits" xml:space="preserve">Commits</x:String>
+  <x:String x:Key="Text.Lineage.ShowFiles" xml:space="preserve">Files</x:String>
+  <x:String x:Key="Text.Lineage.ShowSync" xml:space="preserve">Sync merges</x:String>
+  <x:String x:Key="Text.Lineage.ShowSync.Tip" xml:space="preserve">Show merges that only synced the base branch back into a feature branch (e.g. "Merge branch 'master' into develop")</x:String>
+  <x:String x:Key="Text.Lineage.SourceOf" xml:space="preserve">source:</x:String>
+  <x:String x:Key="Text.Lineage.Summary" xml:space="preserve">This merge brings in {0} commit(s) from {1} branch(es), changing {2} file(s)</x:String>
+  <x:String x:Key="Text.Lineage.Sync" xml:space="preserve">sync</x:String>
+  <x:String x:Key="Text.Lineage.Sync.Tip" xml:space="preserve">This merge only synced the base branch back into this line, it brings in no new work.</x:String>
+  <x:String x:Key="Text.Lineage.Truncated" xml:space="preserve">Too many commits; only the first 5000 are shown.</x:String>
+  <x:String x:Key="Text.Lineage.UnnamedBranch" xml:space="preserve">Unnamed branch ({0})</x:String>
   <x:String x:Key="Text.Merge" xml:space="preserve">Merge Branch</x:String>
   <x:String x:Key="Text.Merge.Edit" xml:space="preserve">Customize merge message</x:String>
   <x:String x:Key="Text.Merge.Into" xml:space="preserve">Into:</x:String>
@@ -864,6 +916,7 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.Repository.Search.ByMessage" xml:space="preserve">Message</x:String>
   <x:String x:Key="Text.Repository.Search.ByPath" xml:space="preserve">Path</x:String>
   <x:String x:Key="Text.Repository.Search.BySHA" xml:space="preserve">SHA</x:String>
+  <x:String x:Key="Text.Repository.Search.BySourceBranch" xml:space="preserve">Source branch name</x:String>
   <x:String x:Key="Text.Repository.Search.InCurrentBranch" xml:space="preserve">Current Branch</x:String>
   <x:String x:Key="Text.Repository.Search.Method" xml:space="preserve">SEARCH BY</x:String>
   <x:String x:Key="Text.Repository.Search.ToolTip" xml:space="preserve">Search Commits</x:String>

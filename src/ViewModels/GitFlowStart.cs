@@ -92,6 +92,9 @@ namespace SourceGit.ViewModels
                 .Use(log)
                 .StartAsync(Type, _name, _startPoint);
 
+            if (succ && _startPoint != null)
+                await _repo.BranchSources.RecordAsync($"{Prefix}{_name}", _startPoint);
+
             log.Complete();
             return succ;
         }

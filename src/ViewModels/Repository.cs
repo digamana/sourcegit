@@ -106,6 +106,16 @@ namespace SourceGit.ViewModels
             get => _histories;
         }
 
+        public BranchSourceResolver BranchSources
+        {
+            get => _branchSources ??= new BranchSourceResolver(FullPath);
+        }
+
+        public ViewedBranchSource ViewedBranch
+        {
+            get => _viewedBranch ??= new ViewedBranchSource(this);
+        }
+
         public WorkingCopy WorkingCopy
         {
             get => _workingCopy;
@@ -1282,6 +1292,7 @@ namespace SourceGit.ViewModels
                     Remotes = remotes;
                     Branches = branches;
                     CurrentBranch = branches.Find(x => x.IsCurrent);
+                    ViewedBranch.OnBranchesRefreshed(branches, CurrentBranch);
                     LocalBranchTrees = builder.Locals;
                     RemoteBranchTrees = builder.Remotes;
                     RebuildPinnedBranchTrees();
@@ -2091,6 +2102,8 @@ namespace SourceGit.ViewModels
 
         private Models.Watcher _watcher = null;
         private Histories _histories = null;
+        private BranchSourceResolver _branchSources = null;
+        private ViewedBranchSource _viewedBranch = null;
         private WorkingCopy _workingCopy = null;
         private StashesPage _stashesPage = null;
         private int _selectedViewIndex = 0;
