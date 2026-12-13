@@ -646,8 +646,19 @@ namespace SourceGit.Views
                 ev.Handled = true;
             };
 
+            var compareWithBranch = new MenuItem();
+            compareWithBranch.Header = App.Text("CompareWithBranch");
+            compareWithBranch.Icon = this.CreateMenuIcon("Icons.Compare");
+            compareWithBranch.IsEnabled = file.Type == Models.ObjectType.Blob;
+            compareWithBranch.Click += (_, ev) =>
+            {
+                this.ShowWindow(new ViewModels.CompareWithBranch(repo.FullPath, repo.Branches, file.Path));
+                ev.Handled = true;
+            };
+
             menu.Items.Add(history);
             menu.Items.Add(blame);
+            menu.Items.Add(compareWithBranch);
             menu.Items.Add(new MenuItem() { Header = "-" });
 
             if (!repo.IsBare)

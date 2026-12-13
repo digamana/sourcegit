@@ -11,6 +11,7 @@ namespace SourceGit.Models
         ByMessage,
         ByPath,
         ByContent,
+        BySourceBranchName, // Lists branches (not commits) whose source branch name matches.
     }
 
     public class Commit : ObservableObject

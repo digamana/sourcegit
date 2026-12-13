@@ -42,7 +42,9 @@ namespace SourceGit.ViewModels
                     _sharedData.ActiveTabIndex = value;
                     OnPropertyChanged(nameof(ActiveTabIndex));
 
-                    if (DiffContext == null)
+                    if (value == LineageTabIndex)
+                        EnsureLineage();
+                    else if (DiffContext == null)
                         UpdateDetails();
                 }
             }
@@ -59,6 +61,17 @@ namespace SourceGit.ViewModels
                 if (SetProperty(ref _commit, value))
                     Refresh();
             }
+        }
+
+        public bool IsMergeCommit
+        {
+            get => _commit is { Parents.Count: > 1 };
+        }
+
+        public MergeLineage Lineage
+        {
+            get => _lineage;
+            private set => SetProperty(ref _lineage, value);
         }
 
         public Models.CommitFullMessage FullMessage
@@ -464,6 +477,16 @@ namespace SourceGit.ViewModels
             RevisionFileSearchSuggestion = null;
             ScrollOffset = Vector.Zero;
 
+            Lineage = null;
+            OnPropertyChanged(nameof(IsMergeCommit));
+            if (ActiveTabIndex == LineageTabIndex)
+            {
+                if (IsMergeCommit)
+                    EnsureLineage();
+                else
+                    ActiveTabIndex = 0;
+            }
+
             if (_commit == null)
             {
                 Changes = [];
@@ -598,6 +621,12 @@ namespace SourceGit.ViewModels
             return inlines;
         }
 
+        private void EnsureLineage()
+        {
+            if (_lineage == null && IsMergeCommit)
+                Lineage = new MergeLineage(_repo, _commit);
+        }
+
         private void RefreshVisibleChanges()
         {
             if (string.IsNullOrEmpty(_searchChangeFilter))
@@ -728,7 +757,10 @@ namespace SourceGit.ViewModels
         [GeneratedRegex(@"`.*?`")]
         private static partial Regex REG_INLINECODE_FORMAT();
 
+        private const int LineageTabIndex = 3;
+
         private Repository _repo = null;
+        private MergeLineage _lineage = null;
         private CommitDetailSharedData _sharedData = null;
         private Models.Commit _commit = null;
         private Models.CommitFullMessage _fullMessage = null;

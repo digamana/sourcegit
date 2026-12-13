@@ -6,6 +6,45 @@
 [![latest](https://img.shields.io/github/v/release/sourcegit-org/sourcegit.svg)](https://github.com/sourcegit-org/sourcegit/releases/latest)
 [![downloads](https://img.shields.io/github/downloads/sourcegit-org/sourcegit/total)](https://github.com/sourcegit-org/sourcegit/releases)
 
+## 本 Fork 新增的功能
+
+> 本 repo fork 自 [sourcegit-org/sourcegit](https://github.com/sourcegit-org/sourcegit)，以下為額外加入的功能（介面文字提供 English 與繁體中文）。
+
+### 1. 與其他分支比較（Compare with Branch）
+
+在 commit 的變更列表或「檔案列表」中，對檔案按右鍵選 **與其他分支比較**，可檢視同一個檔案在各分支上的內容差異。
+
+* 選定一個基準分支，列出其他分支中此檔案與基準分支的 diff。
+* 可只顯示內容不同的分支、顯示不存在此檔案的分支、是否包含遠端分支。
+
+### 2. 來源分支（Branch Source）
+
+顯示每個分支是從哪個分支（或 tag）建立出來的。
+
+* 在左側分支樹點選分支，歷史列表上方會顯示其來源分支；滑鼠移到 ⓘ 可看判斷依據。
+* 來源依序由以下方式取得：
+  1. **工具記錄**：透過 SourceGit 建立分支時，會把來源記錄在 `git config`（`branch.<name>.sourceBranch` / `sourceTag`）。
+  2. **Reflog**：`git reflog` 中的 `branch: Created from ...`。
+  3. **推論**：沿著 first-parent 歷史線找出分岔點，判斷最可能的來源（以斜體顯示，僅供參考）。
+* 從 tag 建立的分支，會在來源後以括號顯示 tag 名稱，例如 `master (v2026.25)`。
+* 來源分支已刪除時會標示「（已刪除）」；無法判斷時顯示「未知」。
+* 提交搜尋新增 **來源分支名稱** 模式：輸入分支名稱，列出所有從該分支建立出來的分支。
+
+### 3. 來源追溯（Merge Lineage）
+
+點選 merge commit 時，詳細資訊區會多出 **來源追溯** 分頁，說明這次 merge 帶入了哪些分支、commit 與檔案異動。
+
+* **依分支**：以樹狀結構列出被合併進來的分支，並可無限展開「分支底下的分支」一路追到源頭。
+  * 每個分支節點顯示名稱、PR 編號、合併目標、來源分支與 commit 數。
+  * 可勾選是否顯示 commit、檔案。
+  * 只是把基底分支同步回功能分支的合併（例如 `Merge branch 'master' into develop`）預設隱藏，可勾選「同步合併」顯示。
+  * 以 squash 方式合併的 PR（commit 訊息結尾為 `(#123)`）會自動依 PR 編號分組。
+* **依檔案**：列出本次 merge 最終異動的每個檔案，以及是哪些 commit（屬於哪個分支）修改了它。
+  * 只在 merge commit 本身修改的檔案（例如解衝突）會特別標示。
+* 選取 commit 底下的檔案可直接檢視該 commit 的 diff。
+* **在歷史中定位**：點選詳細面板的按鈕、在列上按右鍵，或雙擊 commit 列，即可跳到歷史列表中的該 commit。
+* 支援篩選分支名稱、commit 訊息 / SHA 與檔案路徑。
+
 ## Screenshots
 
 * Dark Theme

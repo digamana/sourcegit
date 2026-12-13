@@ -95,6 +95,9 @@ namespace SourceGit.ViewModels
                 .Use(log)
                 .AddWithRemoteBranchAsync(_worktreePath, _branchName, _remoteBranch.FriendlyName, _tracking);
 
+            if (succ)
+                await _repo.BranchSources.RecordAsync(_branchName, _remoteBranch);
+
             log.Complete();
             return succ;
         }

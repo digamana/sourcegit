@@ -104,5 +104,16 @@
       <v:RevisionFiles Margin="4,0"
                        IsVisible="{Binding #ThisControl.IsDetailsPanelExpanded, Mode=OneWay}"/>
     </TabItem>
+
+    <TabItem IsVisible="{Binding IsMergeCommit}">
+      <TabItem.Header>
+        <Border Background="Transparent" PointerPressed="OnTabHeaderPointerPressed">
+          <TextBlock Classes="tab_header" Text="{DynamicResource Text.CommitDetail.Lineage}"/>
+        </Border>
+      </TabItem.Header>
+      <v:MergeLineageView Margin="4,0"
+                          DataContext="{Binding Lineage}"
+                          IsVisible="{Binding #ThisControl.IsDetailsPanelExpanded, Mode=OneWay}"/>
+    </TabItem>
   </TabControl>
 </UserControl>

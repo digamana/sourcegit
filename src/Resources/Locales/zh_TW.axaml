@@ -92,6 +92,24 @@
   <x:String x:Key="Text.BranchCM.SwitchToWorktree" xml:space="preserve">切換到 ${0}$ (工作樹)</x:String>
   <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">切換上游分支...</x:String>
   <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">取消釘選 ${0}$</x:String>
+  <x:String x:Key="Text.BranchSource" xml:space="preserve">來源分支</x:String>
+  <x:String x:Key="Text.BranchSource.ByInference" xml:space="preserve">{0} (推測)</x:String>
+  <x:String x:Key="Text.BranchSource.ByReflog" xml:space="preserve">{0} (reflog)</x:String>
+  <x:String x:Key="Text.BranchSource.Deleted" xml:space="preserve">（已刪除）</x:String>
+  <x:String x:Key="Text.BranchSource.FromTag" xml:space="preserve"> ({0})</x:String>
+  <x:String x:Key="Text.BranchSource.Inferring" xml:space="preserve">正在推測其他分支的來源…</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Inferred" xml:space="preserve">找出和此分支分岔點最近的分支。如果多個分支在分岔當時指向同一個 commit，結果可能不正確。</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Inferred.Label" xml:space="preserve">推測：</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Intro" xml:space="preserve">Git 本身不記錄分支是從哪個分支建立的，此欄位由工具依下列順序判斷：</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.LocalOnly" xml:space="preserve">這些紀錄只存在本機，不會隨 push 分享給其他人。</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Recorded" xml:space="preserve">透過本工具建立的分支，建立時已記下來源，結果最準確。</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Recorded.Label" xml:space="preserve">工具紀錄：</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Reflog" xml:space="preserve">讀取本機的分支建立紀錄。只存在這台電腦，約 90 天後可能被 Git 清除。</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Reflog.Label" xml:space="preserve">reflog：</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Tag" xml:space="preserve">從 tag 建立的分支（工具紀錄或 reflog 可查到時），會在來源分支後面以括號顯示該 tag，例如 master (v1.0)。</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Title" xml:space="preserve">來源分支是如何判斷的？</x:String>
+  <x:String x:Key="Text.BranchSource.Tip.Unknown" xml:space="preserve">以上都無法判斷時顯示「未知」。</x:String>
+  <x:String x:Key="Text.BranchSource.Unknown" xml:space="preserve">未知</x:String>
   <x:String x:Key="Text.BranchTree.Ahead" xml:space="preserve">領先 {0} 次提交</x:String>
   <x:String x:Key="Text.BranchTree.AheadBehind" xml:space="preserve">領先 {0} 次提交，落後 {1} 次提交</x:String>
   <x:String x:Key="Text.BranchTree.Behind" xml:space="preserve">落後 {0} 次提交</x:String>
@@ -212,6 +230,7 @@
   <x:String x:Key="Text.CommitDetail.Info.SHA" xml:space="preserve">提交編號</x:String>
   <x:String x:Key="Text.CommitDetail.Info.Signer" xml:space="preserve">簽署人:</x:String>
   <x:String x:Key="Text.CommitDetail.Info.WebLinks" xml:space="preserve">在瀏覽器中檢視</x:String>
+  <x:String x:Key="Text.CommitDetail.Lineage" xml:space="preserve">來源追溯</x:String>
   <x:String x:Key="Text.CommitMessageTextBox.Placeholder" xml:space="preserve">請輸入提交訊息，標題與詳細描述之間請使用單行空白區隔。</x:String>
   <x:String x:Key="Text.CommitMessageTextBox.SubjectCount" xml:space="preserve">標題</x:String>
   <x:String x:Key="Text.Compare" xml:space="preserve">比較</x:String>
@@ -220,6 +239,16 @@
   <x:String x:Key="Text.Compare.Commits.LeftOnly" xml:space="preserve">左側獨有提交</x:String>
   <x:String x:Key="Text.Compare.Commits.RightOnly" xml:space="preserve">右側獨有提交</x:String>
   <x:String x:Key="Text.Compare.Commits.Tips" xml:space="preserve">提示: 如果比較的另一方是 HEAD，您可以揀選 (cherry-pick) 已選擇的提交 (使用滑鼠右鍵)</x:String>
+  <x:String x:Key="Text.CompareWithBranch" xml:space="preserve">與其他分支比較…</x:String>
+  <x:String x:Key="Text.CompareWithBranch.Base" xml:space="preserve">基準分支</x:String>
+  <x:String x:Key="Text.CompareWithBranch.IncludeRemotes" xml:space="preserve">包含遠端分支</x:String>
+  <x:String x:Key="Text.CompareWithBranch.Missing" xml:space="preserve">（無此檔案）</x:String>
+  <x:String x:Key="Text.CompareWithBranch.NoBranch" xml:space="preserve">沒有符合目前過濾條件的分支</x:String>
+  <x:String x:Key="Text.CompareWithBranch.OnlyDifferent" xml:space="preserve">僅顯示內容不同的分支</x:String>
+  <x:String x:Key="Text.CompareWithBranch.SelectTarget" xml:space="preserve">請選擇要比對的分支</x:String>
+  <x:String x:Key="Text.CompareWithBranch.ShowMissing" xml:space="preserve">顯示不含此檔案的分支</x:String>
+  <x:String x:Key="Text.CompareWithBranch.Target" xml:space="preserve">比對分支</x:String>
+  <x:String x:Key="Text.CompareWithBranch.Title" xml:space="preserve">跨分支比較：{0}</x:String>
   <x:String x:Key="Text.Configure" xml:space="preserve">存放庫設定</x:String>
   <x:String x:Key="Text.Configure.CommitMessageTemplate" xml:space="preserve">提交訊息範本</x:String>
   <x:String x:Key="Text.Configure.CommitMessageTemplate.BuiltinVars" xml:space="preserve">內建參數:
@@ -611,6 +640,29 @@
   <x:String x:Key="Text.Launcher.OpenRepository" xml:space="preserve">開啟存放庫</x:String>
   <x:String x:Key="Text.Launcher.Pages" xml:space="preserve">頁面列表</x:String>
   <x:String x:Key="Text.Launcher.Workspaces" xml:space="preserve">工作區列表</x:String>
+  <x:String x:Key="Text.Lineage.ByBranch" xml:space="preserve">依分支</x:String>
+  <x:String x:Key="Text.Lineage.ByFile" xml:space="preserve">依檔案</x:String>
+  <x:String x:Key="Text.Lineage.Commits" xml:space="preserve">{0} 個 commit</x:String>
+  <x:String x:Key="Text.Lineage.Filter" xml:space="preserve">篩選分支、commit 或檔案</x:String>
+  <x:String x:Key="Text.Lineage.Locate" xml:space="preserve">在歷史中定位</x:String>
+  <x:String x:Key="Text.Lineage.MergedBy" xml:space="preserve">由此 merge commit 帶入：</x:String>
+  <x:String x:Key="Text.Lineage.MergedInto" xml:space="preserve">合併至：</x:String>
+  <x:String x:Key="Text.Lineage.NotInFinal" xml:space="preserve">（未出現在最終結果）</x:String>
+  <x:String x:Key="Text.Lineage.OnlyInMerge" xml:space="preserve">⚠ 僅在 merge commit 中修改</x:String>
+  <x:String x:Key="Text.Lineage.OnlyInMerge.Tip" xml:space="preserve">沒有任何被合併的 commit 修改此檔案；此修改是在 merge commit 本身完成的（例如解衝突時）。</x:String>
+  <x:String x:Key="Text.Lineage.SelectHint" xml:space="preserve">選擇分支、commit 或檔案以檢視詳細資訊</x:String>
+  <x:String x:Key="Text.Lineage.Show" xml:space="preserve">顯示：</x:String>
+  <x:String x:Key="Text.Lineage.ShowBranches" xml:space="preserve">分支</x:String>
+  <x:String x:Key="Text.Lineage.ShowCommits" xml:space="preserve">Commit</x:String>
+  <x:String x:Key="Text.Lineage.ShowFiles" xml:space="preserve">檔案</x:String>
+  <x:String x:Key="Text.Lineage.ShowSync" xml:space="preserve">同步合併</x:String>
+  <x:String x:Key="Text.Lineage.ShowSync.Tip" xml:space="preserve">顯示僅把基底分支同步回功能分支的合併（例如 "Merge branch 'master' into develop"）</x:String>
+  <x:String x:Key="Text.Lineage.SourceOf" xml:space="preserve">來源：</x:String>
+  <x:String x:Key="Text.Lineage.Summary" xml:space="preserve">本次 merge 帶入 {0} 個 commit（來自 {1} 個分支），異動 {2} 個檔案</x:String>
+  <x:String x:Key="Text.Lineage.Sync" xml:space="preserve">同步</x:String>
+  <x:String x:Key="Text.Lineage.Sync.Tip" xml:space="preserve">此合併只是把基底分支同步回這條線，沒有帶入新的工作。</x:String>
+  <x:String x:Key="Text.Lineage.Truncated" xml:space="preserve">commit 數量過多，僅顯示前 5000 個。</x:String>
+  <x:String x:Key="Text.Lineage.UnnamedBranch" xml:space="preserve">未命名分支 ({0})</x:String>
   <x:String x:Key="Text.Merge" xml:space="preserve">合併分支</x:String>
   <x:String x:Key="Text.Merge.Edit" xml:space="preserve">編輯合併訊息</x:String>
   <x:String x:Key="Text.Merge.Into" xml:space="preserve">目標分支:</x:String>
@@ -868,6 +920,7 @@
   <x:String x:Key="Text.Repository.Search.ByMessage" xml:space="preserve">提交訊息</x:String>
   <x:String x:Key="Text.Repository.Search.ByPath" xml:space="preserve">路徑</x:String>
   <x:String x:Key="Text.Repository.Search.BySHA" xml:space="preserve">提交編號</x:String>
+  <x:String x:Key="Text.Repository.Search.BySourceBranch" xml:space="preserve">來源分支名稱</x:String>
   <x:String x:Key="Text.Repository.Search.InCurrentBranch" xml:space="preserve">僅搜尋目前分支</x:String>
   <x:String x:Key="Text.Repository.Search.Method" xml:space="preserve">搜尋方式</x:String>
   <x:String x:Key="Text.Repository.Search.ToolTip" xml:space="preserve">搜尋提交</x:String>
