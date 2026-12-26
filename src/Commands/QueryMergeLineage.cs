@@ -92,35 +92,41 @@ namespace SourceGit.Commands
             var match = REG_FORMAT().Match(line);
             if (match.Success)
             {
-                var change = new Models.Change() { Path = match.Groups[2].Value };
-                switch (match.Groups[1].Value[0])
-                {
-                    case 'M':
-                        change.Set(Models.ChangeState.Modified);
-                        break;
-                    case 'A':
-                        change.Set(Models.ChangeState.Added);
-                        break;
-                    case 'D':
-                        change.Set(Models.ChangeState.Deleted);
-                        break;
-                    default:
-                        change.Set(Models.ChangeState.TypeChanged);
-                        break;
-                }
+                var state = Models.Change.ParseState(match.Groups[1].Value[0]);
+                if (state == Models.ChangeState.None)
+                    state = Models.ChangeState.TypeChanged;
 
-                return change;
+                return new Models.Change() { Index = state, Path = Unquote(match.Groups[2].Value) };
             }
 
             match = REG_RENAME_FORMAT().Match(line);
             if (match.Success)
             {
-                var renamed = new Models.Change() { Path = match.Groups[2].Value };
-                renamed.Set(match.Groups[1].Value == "R" ? Models.ChangeState.Renamed : Models.ChangeState.Copied);
+                var renamed = new Models.Change()
+                {
+                    Index = match.Groups[1].Value == "R" ? Models.ChangeState.Renamed : Models.ChangeState.Copied,
+                    Path = match.Groups[2].Value,
+                };
+
+                var parts = renamed.Path.Split('\t', 2);
+                if (parts.Length == 2)
+                {
+                    renamed.OriginalPath = Unquote(parts[0]);
+                    renamed.Path = parts[1];
+                }
+
+                renamed.Path = Unquote(renamed.Path);
                 return renamed;
             }
 
             return null;
+        }
+
+        private static string Unquote(string path)
+        {
+            if (path.Length >= 2 && path[0] == '"' && path[^1] == '"')
+                return path.Substring(1, path.Length - 2);
+            return path;
         }
 
         private readonly int _maxCount;

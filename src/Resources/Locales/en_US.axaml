@@ -88,6 +88,7 @@
   <x:String x:Key="Text.BranchCM.SwitchToWorktree" xml:space="preserve">Switch to ${0}$ (worktree)</x:String>
   <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">Set Tracking Branch...</x:String>
   <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">Unpin ${0}$</x:String>
+  <x:String x:Key="Text.BranchCM.UnsetUpstream" xml:space="preserve">Unset upstream ${0}$</x:String>
   <x:String x:Key="Text.BranchSource" xml:space="preserve">Source branch</x:String>
   <x:String x:Key="Text.BranchSource.ByInference" xml:space="preserve">{0} (inferred)</x:String>
   <x:String x:Key="Text.BranchSource.ByReflog" xml:space="preserve">{0} (reflog)</x:String>

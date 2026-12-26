@@ -92,6 +92,7 @@
   <x:String x:Key="Text.BranchCM.SwitchToWorktree" xml:space="preserve">切換到 ${0}$ (工作樹)</x:String>
   <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">切換上游分支...</x:String>
   <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">取消釘選 ${0}$</x:String>
+  <x:String x:Key="Text.BranchCM.UnsetUpstream" xml:space="preserve">取消設定上游分支 ${0}$</x:String>
   <x:String x:Key="Text.BranchSource" xml:space="preserve">來源分支</x:String>
   <x:String x:Key="Text.BranchSource.ByInference" xml:space="preserve">{0} (推測)</x:String>
   <x:String x:Key="Text.BranchSource.ByReflog" xml:space="preserve">{0} (reflog)</x:String>
